@@ -56,9 +56,32 @@ def load_data(partition_id: int, num_partitions: int):
     partition_train_test = partition.train_test_split(test_size=0.2, seed=42)
     # Construct dataloaders
     partition_train_test = partition_train_test.with_transform(apply_transforms)
-    trainloader = DataLoader(partition_train_test["train"], batch_size=32, shuffle=True)
-    testloader = DataLoader(partition_train_test["test"], batch_size=32)
-    return trainloader, testloader
+
+    classes = ('plane', 'car', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck')
+    labels_list_partition_train = [item['label'] for item in partition_train_test['train']]
+    labels_list_partition_test = [item['label'] for item in partition_train_test['test']]
+
+    animals = torch.tensor([2, 3, 4, 5, 6, 7])
+    animalsindicestrain = (torch.tensor(labels_list_partition_train)[..., None] == animals).any(-1).nonzero(as_tuple=True)[0]
+    animalsindicestest = (torch.tensor(labels_list_partition_test)[..., None] == animals).any(-1).nonzero(as_tuple=True)[0]
+    animalstrainsubset = torch.utils.data.Subset(partition_train_test['train'], animalsindicestrain)
+    animalstestsubset = torch.utils.data.Subset(partition_train_test['test'], animalsindicestest)
+
+    vehicles = torch.tensor([0, 1, 8, 9])
+    vehiclesindicestrain = (torch.tensor(labels_list_partition_train)[..., None] == vehicles).any(-1).nonzero(as_tuple=True)[0]
+    vehiclesindicestest = (torch.tensor(labels_list_partition_test)[..., None] == vehicles).any(-1).nonzero(as_tuple=True)[0]
+    vehiclestrainsubset = torch.utils.data.Subset(partition_train_test['train'], vehiclesindicestrain)
+    vehiclestestsubset = torch.utils.data.Subset(partition_train_test['test'], vehiclesindicestest)
+
+    #trainloader = DataLoader(partition_train_test["train"], batch_size=32, shuffle=True)
+    #testloader = DataLoader(partition_train_test["test"], batch_size=32)
+
+    animalstrainloader = DataLoader(animalstrainsubset, batch_size=32, shuffle=True, num_workers=2)
+    animalstestloader = DataLoader(animalstestsubset, batch_size=32)
+    vehiclestrainloader = DataLoader(vehiclestrainsubset, batch_size=32, shuffle=True, num_workers=2)
+    vehiclestestloader = DataLoader(vehiclestestsubset, batch_size=32)
+
+    return animalstrainloader, animalstestloader, vehiclestrainloader, vehiclestestloader
 
 
 def train(net, trainloader, epochs, lr, device):

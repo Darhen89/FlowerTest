@@ -28,7 +28,7 @@ def train(msg: Message, context: Context):
     # Load the data
     partition_id = context.node_config["partition-id"]
     num_partitions = context.node_config["num-partitions"]
-    trainloader, _ = load_data(partition_id, num_partitions)
+    animalstrainloader, _ , vehiclestrainloader , _ = load_data(partition_id, num_partitions)
 
     print("TEST: ", num_partitions)
 
