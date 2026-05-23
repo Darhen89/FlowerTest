@@ -21,16 +21,28 @@ def train(msg: Message, context: Context):
     model.load_state_dict(msg.content["arrays"].to_torch_state_dict())
 
     #model.fc3.
-
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     model.to(device)
 
     # Load the data
     partition_id = context.node_config["partition-id"]
     num_partitions = context.node_config["num-partitions"]
+
     animalstrainloader, _ , vehiclestrainloader , _ = load_data(partition_id, num_partitions)
 
+    if(partition_id == 0):
+        trainloader = animalstrainloader
+    elif(partition_id == 1):
+        trainloader = vehiclestrainloader
+
+    #animalstrainloader
+
     print("TEST: ", num_partitions)
+    print("run id: ", context.run_id)
+    print("node id: ", context.node_id)
+    print("state: ", context.state)
+    print("run config: ", context.run_config)
+    print("partition id: ", int(context.node_config["partition-id"]))
 
     # Call the training function
     train_loss = train_fn(
@@ -65,7 +77,12 @@ def evaluate(msg: Message, context: Context):
     # Load the data
     partition_id = context.node_config["partition-id"]
     num_partitions = context.node_config["num-partitions"]
-    _, valloader = load_data(partition_id, num_partitions)
+    _, animalstrainloader, _, vehiclestrainloader = load_data(partition_id, num_partitions)
+
+    if(partition_id == 0):
+        valloader = animalstrainloader
+    elif(partition_id == 1):
+        valloader = vehiclestrainloader
 
     # Call the evaluation function
     eval_loss, eval_acc = test_fn(
