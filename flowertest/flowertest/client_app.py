@@ -35,13 +35,6 @@ def train(msg: Message, context: Context):
     elif(partition_id == 1):
         trainloader = vehiclestrainloader
 
-    #animalstrainloader
-
-    print("TEST: ", num_partitions)
-    print("run id: ", context.run_id)
-    print("node id: ", context.node_id)
-    print("state: ", context.state)
-    print("run config: ", context.run_config)
     print("partition id: ", int(context.node_config["partition-id"]))
 
     # Call the training function

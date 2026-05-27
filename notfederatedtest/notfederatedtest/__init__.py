@@ -45,7 +45,7 @@ partition_train_test = partition.train_test_split(test_size=0.2, seed=42)
 # Construct dataloaders
 partition_train_test = partition_train_test.with_transform(apply_transforms)
 
-trainloader = DataLoader(partition_train_test['train'], batch_size=32, shuffle=True, num_workers=2)
+trainloader = DataLoader(partition_train_test['train'], batch_size=64, shuffle=True, num_workers=2)
 testloader = DataLoader(partition_train_test['test'], batch_size=32)
 
 net = Net()

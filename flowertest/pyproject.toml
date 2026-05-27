@@ -33,9 +33,9 @@ clientapp = "flowertest.client_app:app"
 
 # Custom config values accessible via `context.run_config`
 [tool.flwr.app.config]
-num-server-rounds = 1
-fraction-train = 0.5
-local-epochs = 10
+num-server-rounds = 10
+fraction-train = 1
+local-epochs = 1
 lr = 0.001
 
 # Default federation to use when running the app
